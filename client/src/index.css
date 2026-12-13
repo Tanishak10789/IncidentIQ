@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #070c18;
+  --color-navy-900: #0a1020;
+  --color-navy-850: #0e1629;
+  --color-navy-800: #121c33;
+  --color-navy-700: #1a2744;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-navy-900);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+}
+
+@utility card {
+  @apply rounded-xl border border-slate-800 bg-navy-850 p-5;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-blue-600 text-white hover:bg-blue-500;
+}
+@utility btn-secondary {
+  @apply btn border border-slate-700 bg-navy-800 text-slate-200 hover:bg-navy-700;
+}
+@utility btn-danger {
+  @apply btn bg-red-600/90 text-white hover:bg-red-500;
+}
+@utility btn-success {
+  @apply btn bg-emerald-600 text-white hover:bg-emerald-500;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-slate-700 bg-navy-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500;
+}
+
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400;
+}

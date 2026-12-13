@@ -1,0 +1,23 @@
+RUNBOOK: Third-party API Rate Limits and External Dependency Failures (429 Too Many Requests)
+
+Symptoms
+- External API calls fail with HTTP 429 Too Many Requests or "rate limit exceeded".
+- Payment, email or LLM provider calls fail intermittently.
+- Errors appear in bursts after traffic spikes.
+
+Most common root causes
+1. Traffic spike exceeds the provider plan quota.
+2. Retry storm: failed calls retried immediately without backoff multiply the load.
+3. Missing caching for repeated identical requests.
+4. Shared API key used by several environments (dev and prod) consuming one quota.
+
+Diagnostic steps
+1. Read the provider response headers (Retry-After, X-RateLimit-Remaining).
+2. Count calls per minute to the provider from logs.
+3. Check the provider dashboard for quota usage.
+
+Remediation
+- Respect Retry-After, use exponential backoff with jitter.
+- Cache responses and deduplicate concurrent identical requests.
+- Use separate API keys per environment; upgrade the plan if needed.
+- Degrade gracefully: queue work or return a friendly message.

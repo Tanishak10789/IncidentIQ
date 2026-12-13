@@ -1,0 +1,24 @@
+RUNBOOK: Application Code Errors (TypeError, ReferenceError, Unhandled Promise Rejection)
+
+Symptoms
+- "TypeError: Cannot read properties of undefined (reading 'id')".
+- "ReferenceError: x is not defined" or "x is not a function".
+- "UnhandledPromiseRejectionWarning" or process exits on unhandled rejection.
+- Errors start immediately after a deployment.
+
+Most common root causes
+1. Missing null/undefined checks on data from requests, databases or external APIs.
+2. External API response shape changed.
+3. Async function called without await; a rejected promise is never caught.
+4. Regression introduced by the latest deployment.
+
+Diagnostic steps
+1. Read the first stack frame that points to your own code (not node_modules).
+2. Correlate the first occurrence timestamp with the deployment history.
+3. Reproduce with the same request payload in a development environment.
+
+Remediation
+- Roll back the deployment if the error rate is high, then fix forward.
+- Validate inputs with a schema library such as Zod.
+- Wrap async route handlers and add a central Express error handler.
+- Add tests for the failing case.

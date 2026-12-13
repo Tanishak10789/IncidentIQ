@@ -1,0 +1,25 @@
+RUNBOOK: MongoDB Connectivity Failures (MongoServerSelectionError, MongoNetworkError)
+
+Symptoms
+- Application logs show MongoServerSelectionError or "Server selection timed out after 30000 ms".
+- API endpoints that read or write data return HTTP 500.
+- Health checks that ping the database fail.
+
+Most common root causes
+1. The MongoDB Atlas cluster is paused, down or under maintenance.
+2. The application server IP address is not in the Atlas Network Access list (IP whitelist).
+3. The MONGODB_URI connection string is wrong: bad password, wrong cluster host, special characters in password not URL-encoded.
+4. DNS SRV lookup failure for mongodb+srv:// URIs (corporate DNS or VPN blocking).
+5. Connection pool exhausted because connections are not reused (creating a new MongoClient per request).
+
+Diagnostic steps
+1. Check the Atlas dashboard: is the cluster running? Any alerts?
+2. From the application host run: mongosh "<your uri>" --eval "db.runCommand({ping:1})".
+3. Verify Network Access in Atlas. For cloud hosts with dynamic IPs (Render free tier), allow 0.0.0.0/0 and rely on strong credentials.
+4. URL-encode the password (for example @ becomes %40).
+5. Confirm the app creates ONE MongoClient at startup and reuses it.
+
+Remediation
+- Resume the cluster, fix the whitelist, or correct the URI and restart the service.
+- Set serverSelectionTimeoutMS to a reasonable value (5-10 seconds) so failures surface quickly.
+- Add a /health endpoint that pings the database for early detection.

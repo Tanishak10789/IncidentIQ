@@ -1,0 +1,24 @@
+RUNBOOK: Node.js Out of Memory (JavaScript heap out of memory, OOMKilled)
+
+Symptoms
+- "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory".
+- Container restarts with reason OOMKilled (exit code 137).
+- Response times grow steadily before the crash (memory leak pattern).
+
+Most common root causes
+1. Memory leak: unbounded in-memory caches, arrays that grow forever, event listeners never removed.
+2. Reading very large files or database results fully into memory instead of streaming.
+3. Container memory limit lower than the Node.js heap needs (free tiers often provide 512 MB).
+4. Large JSON payloads parsed in a single request.
+
+Diagnostic steps
+1. Graph process memory (RSS and heapUsed) over time. Steady growth means a leak.
+2. Take heap snapshots with node --inspect and compare them in Chrome DevTools.
+3. Check the container memory limit and the --max-old-space-size flag.
+4. Look for recent deployments that added caching or batch processing.
+
+Remediation
+- Add size limits and TTLs to caches (LRU cache).
+- Stream files and paginate database queries.
+- Limit request body size (express.json({ limit: "1mb" })).
+- Set --max-old-space-size slightly below the container limit, or increase the instance size.

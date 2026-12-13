@@ -1,0 +1,23 @@
+RUNBOOK: Network Timeouts and Gateway Errors (ETIMEDOUT, ECONNRESET, 502, 503, 504)
+
+Symptoms
+- Logs show ETIMEDOUT, ECONNRESET, ENOTFOUND, "socket hang up".
+- Load balancer or reverse proxy returns 502 Bad Gateway, 503 Service Unavailable or 504 Gateway Timeout.
+
+Most common root causes
+1. The upstream service crashed or is restarting (502/503).
+2. The upstream is too slow and exceeds the proxy timeout (504).
+3. DNS resolution failure for a dependency (ENOTFOUND).
+4. Keep-alive mismatch: proxy keeps connections longer than the Node.js server keepAliveTimeout (ECONNRESET).
+5. Free-tier hosting put the service to sleep; the first request after idle time times out while it wakes up.
+
+Diagnostic steps
+1. Check upstream health checks and recent restarts.
+2. Compare proxy timeout with p95/p99 latency of the upstream.
+3. Run nslookup/dig for the dependency hostname.
+4. Set server.keepAliveTimeout higher than the load balancer idle timeout.
+
+Remediation
+- Add retries with exponential backoff and jitter for idempotent calls.
+- Add circuit breakers for unhealthy dependencies.
+- For sleeping free-tier services, show a "waking up" message and retry the first request.

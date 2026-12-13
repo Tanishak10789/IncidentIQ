@@ -1,0 +1,25 @@
+RUNBOOK: Configuration and Deployment Failures (missing env vars, EADDRINUSE, Cannot find module)
+
+Symptoms
+- Service fails to start right after deployment.
+- Logs show "Error: listen EADDRINUSE: address already in use :::5000".
+- "Error: Cannot find module" or MODULE_NOT_FOUND.
+- "Missing required environment variable" or undefined configuration values.
+
+Most common root causes
+1. Environment variables not configured in the hosting dashboard (they are not read from a committed .env file).
+2. Another process already uses the port, or the app ignores the PORT variable provided by the platform.
+3. A dependency is in devDependencies but needed at runtime, or package-lock.json is out of sync.
+4. Wrong root directory or start command in the hosting configuration.
+5. Expired TLS certificate for a dependency.
+
+Diagnostic steps
+1. Compare required variables in .env.example with the hosting dashboard.
+2. Make sure the app listens on process.env.PORT.
+3. Run npm ci locally from a clean clone to reproduce dependency issues.
+4. Check the build and start commands and the root directory.
+
+Remediation
+- Add all variables in the dashboard and redeploy.
+- Validate configuration at startup and fail fast with a clear message.
+- Move runtime dependencies to "dependencies".

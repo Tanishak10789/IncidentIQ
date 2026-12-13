@@ -1,0 +1,24 @@
+RUNBOOK: Authentication Failures (401 Unauthorized, 403 Forbidden, JWT errors)
+
+Symptoms
+- Spike in HTTP 401 or 403 responses.
+- Logs show TokenExpiredError, JsonWebTokenError: invalid signature, or "jwt malformed".
+- Users report being logged out repeatedly.
+
+Most common root causes
+1. JWT_SECRET differs between services or was rotated without re-issuing tokens (invalid signature).
+2. Access tokens expire and the client has no refresh-token flow (TokenExpiredError).
+3. Server clock skew makes valid tokens look expired or not yet valid.
+4. The frontend sends the token in the wrong header or without the "Bearer " prefix.
+5. A brute-force or credential-stuffing attack produces many failed logins from few IP addresses.
+
+Diagnostic steps
+1. Compare JWT_SECRET across all instances and environments.
+2. Decode a failing token (jwt.io) and check the exp and iat claims.
+3. Check NTP synchronisation on servers.
+4. Group failed logins by IP address; many failures from one IP suggests an attack.
+
+Remediation
+- Use one shared secret store; rotate secrets with a grace period.
+- Implement refresh tokens.
+- Add rate limiting and account lockout on the login endpoint.

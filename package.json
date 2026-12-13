@@ -1,0 +1,18 @@
+{
+  "name": "incidentiq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IncidentIQ - Agentic AI incident response and root cause analysis copilot (LangGraph, RAG, MCP, React)",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client",
+    "start:server": "npm start --prefix server",
+    "test": "npm test --prefix server",
+    "smoke": "npm run smoke --prefix server"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
